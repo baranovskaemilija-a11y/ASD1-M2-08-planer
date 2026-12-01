@@ -4,7 +4,7 @@ Autor: Emilija Baranovska
 Kod tematu: ASD1-M2-08  
 Przedmiot: Algorytmy i struktury danych I  
 Rok akademicki: 2026/2027
-
+[Pobierz prezentację – Planer przygotowań do sesji](./Presentation1.pptx)
 ## Cel projektu
 
 Aplikacja pomaga organizować naukę, kontrolować terminy
