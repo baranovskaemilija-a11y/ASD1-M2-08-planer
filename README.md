@@ -5,6 +5,7 @@ Kod tematu: ASD1-M2-08
 Przedmiot: Algorytmy i struktury danych I  
 Rok akademicki: 2026/2027
 [Zobacz prezentację na GitHubie](./ASD1-M2-08_Planer_Emilija_Baranovska.pdf)
+[Uruchom planer](https://baranovskaemilija-a11y.github.io/ASD1-M2-08-planer/)
 ## Cel projektu
 
 Aplikacja pomaga organizować naukę, kontrolować terminy
