@@ -46,18 +46,15 @@ function wstawDoListy(pozycja, zadanie) { // Wstawia zadanie we właściwym miej
 formularz.addEventListener("submit", function (zdarzenie) { // Reaguje na wysłanie formularza.
     zdarzenie.preventDefault(); // Zapobiega domyślnemu przeładowaniu strony.
 
-    const przedmiot = document.getElementById("przedmiot").value.trim(); // Pobiera przedmiot i usuwa skrajne spacje.
-    const tytul = document.getElementById("tytul").value.trim(); // Pobiera tytuł i usuwa skrajne spacje.
-
-    if (przedmiot === "" || tytul === "") { // Sprawdza, czy któreś pole jest puste.
-        alert("Wpisz przedmiot i tytuł zadania."); // Pokazuje komunikat o błędzie.
-        return; // Przerywa dodawanie zadania.
+    const nazwa = document.getElementById("nazwa").value.trim();
+    if (nazwa === "") {
+        alert("Wpisz nazwę zadania.");
+        return;
     }
 
     const zadanie = { // Tworzy obiekt opisujący zadanie.
         id: zadania.length + 1, // Nadaje kolejny numer.
-        przedmiot: przedmiot, // Zapisuje nazwę przedmiotu.
-        tytul: tytul, // Zapisuje tytuł zadania.
+        nazwa,
         termin: document.getElementById("termin").value, // Pobiera termin.
         priorytet: Number(document.getElementById("priorytet").value), // Pobiera priorytet jako liczbę.
         planowaneMinuty: document.getElementById("planowane-minuty").valueAsNumber, // Pobiera planowany czas jako liczbę.
@@ -67,21 +64,27 @@ formularz.addEventListener("submit", function (zdarzenie) { // Reaguje na wysła
 
     zadania.push(zadanie); // Dodaje zadanie do tablicy.
 
-    const pozycja = document.createElement("li"); // Tworzy element listy HTML.
-    zadaniaWedlugWiersza.set(pozycja, zadanie); // Łączy element listy z danymi zadania.
+    const pozycja = document.createElement("tr");
+    zadaniaWedlugWiersza.set(pozycja, zadanie);
 
-    const opis = document.createElement("span"); // Tworzy miejsce na opis zadania.
+    const nazwaKomorka = pozycja.insertCell();
+    pozycja.insertCell().textContent = zadanie.termin;
+    pozycja.insertCell().textContent = zadanie.priorytet;
+    pozycja.insertCell().textContent = zadanie.planowaneMinuty;
+    const minutyKomorka = pozycja.insertCell();
+    const pozostaleKomorka = pozycja.insertCell();
+    const akcjeKomorka = pozycja.insertCell();
 
-    function aktualizujOpis() { // Odświeża opis tego zadania.
-        const pozostalo = obliczPozostaleMinuty(zadanie); // Oblicza pozostałe minuty.
-        const zalegle = !zadanie.zakonczone && // Zadanie musi być nieukończone.
-            dataOdniesienia.value !== "" && // Data odniesienia musi być wybrana.
-            zadanie.termin < dataOdniesienia.value; // Termin musi być wcześniejszy od daty odniesienia.
+    const ukonczone = document.createElement("li");
+    ukonczone.append(zadanie.nazwa + " ");
 
-        opis.textContent = // Ustawia tekst opisu.
-            `${zadanie.przedmiot} – ${zadanie.tytul} | termin: ${zadanie.termin} | ` + // Dodaje przedmiot, tytuł i termin.
-            `priorytet: ${zadanie.priorytet} | zostało: ${pozostalo} min. ` + // Dodaje priorytet i pozostały czas.
-            (zalegle ? "⚠ ZALEGŁE. " : ""); // Dodaje ostrzeżenie tylko dla zaległego zadania.
+    function aktualizujOpis() {
+        const zalegle = !zadanie.zakonczone &&
+            dataOdniesienia.value !== "" &&
+            zadanie.termin < dataOdniesienia.value;
+
+        nazwaKomorka.textContent = zalegle ? zadanie.nazwa + " (zaległe)" : zadanie.nazwa;
+        pozostaleKomorka.textContent = obliczPozostaleMinuty(zadanie);
     }
 
     dataOdniesienia.addEventListener("change", aktualizujOpis); // Odświeża opis po zmianie daty.
@@ -119,16 +122,21 @@ formularz.addEventListener("submit", function (zdarzenie) { // Reaguje na wysła
         zadanie.zakonczone = poleUkonczone.checked; // Zapisuje, czy zadanie jest ukończone.
 
         if (zadanie.zakonczone) { // Jeśli zadanie ukończono.
-            listaUkonczonych.appendChild(pozycja); // Przenosi je do listy ukończonych.
+            ukonczone.append(etykietaUkonczone);
+            listaUkonczonych.append(ukonczone);
+            pozycja.remove();
         } else { // Jeśli cofnięto ukończenie.
-            wstawDoListy(pozycja, zadanie); // Przywraca je na aktywną listę we właściwej kolejności.
+            akcjeKomorka.append(etykietaUkonczone);
+            ukonczone.remove();
+            wstawDoListy(pozycja, zadanie);
         }
 
         aktualizujOpis(); // Odświeża opis zadania.
         aktualizujSumeMinut(); // Przelicza sumę pozostałych minut.
     });
 
-    pozycja.append(opis, etykieta, etykietaUkonczone); // Umieszcza opis i pola w elemencie listy.
+    minutyKomorka.append(etykieta);
+    akcjeKomorka.append(etykietaUkonczone);
     aktualizujOpis(); // Tworzy początkowy opis.
     wstawDoListy(pozycja, zadanie); // Dodaje element do aktywnej listy.
     aktualizujSumeMinut(); // Aktualizuje sumę po dodaniu zadania.
